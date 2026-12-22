@@ -1,0 +1,207 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Pages CMS — det hun ser, når hun redigerer siden.
+#
+# Denne fil bestemmer hvilke felter der findes, hvad de hedder på dansk, og
+# hvor billederne havner. Hun logger ind på pagescms.org med den mail, hun er
+# inviteret på — hun skal ikke have en GitHub-konto.
+#
+# Dokumentation: https://pagescms.org/docs/
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ── Hvor billeder lægges ──────────────────────────────────────────────────
+# `input` er mappen i repoet, `output` er den sti der skrives ind i teksten.
+# De skal begge pege på src/, for det er kun derfra Astro optimerer billeder.
+#
+# `extensions` er vigtig: HEIC er udeladt med vilje. Det er iPhone/iPad-
+# formatet, og det kan ikke optimeres — et HEIC-billede ville vises i Safari
+# og være helt tomt i Chrome og Firefox. Listen her gør, at et HEIC-billede
+# bliver afvist allerede når hun forsøger at lægge det op, i stedet for at
+# stoppe byggeriet bagefter.
+media:
+  - name: strik
+    label: Billeder af strik
+    input: src/assets/strik
+    output: /src/assets/strik
+    categories: [image]
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 25MB
+
+  - name: forside
+    label: Billede til forsiden
+    input: src/assets/forside
+    output: /src/assets/forside
+    categories: [image]
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 25MB
+
+  - name: portraet
+    label: Portrætbillede
+    input: src/assets/om-mig
+    output: /src/assets/om-mig
+    categories: [image]
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 25MB
+
+content:
+  # ── Ét strikket stykke ──────────────────────────────────────────────────
+  - name: strik
+    label: Strik
+    type: collection
+    path: src/content/strik
+    filename: '{primary}.md'
+
+    view:
+      fields: [navn, status, dato]
+      primary: navn
+      sort: [dato, navn]
+      search: [navn, garn]
+      default:
+        sort: dato
+        order: desc
+
+    fields:
+      - name: navn
+        label: Navn
+        type: string
+        required: true
+        description: >-
+          Det navn der står på siden, fx "Blå cardigan". Navnet bestemmer også
+          adressen på siden. Ændrer du navnet senere, ændrer adressen sig med.
+
+      - name: billeder
+        label: Billeder
+        type: image
+        required: true
+        description: >-
+          Det første billede er det, der vises på forsiden og i oversigten.
+          Træk i billederne for at bytte om på rækkefølgen.
+        options:
+          media: strik
+          multiple: true
+          unique: true
+
+      - name: body
+        label: Beskrivelse
+        type: rich-text
+        required: true
+        description: Et par linjer om stykket. Du kan skrive flere afsnit.
+
+      - name: garn
+        label: Garn og farver
+        type: string
+        description: Må gerne stå tom. Så vises linjen slet ikke på siden.
+
+      - name: stoerrelse
+        label: Størrelse
+        type: string
+        description: Må gerne stå tom. Så vises linjen slet ikke på siden.
+
+      - name: status
+        label: Status
+        type: select
+        required: true
+        default: bestilling
+        description: >-
+          Status bestemmer, hvad der står nederst på siden, og hvor stykket
+          havner på forsiden. Teksten og knappen skriver du ikke selv — de
+          følger med af sig selv.
+        options:
+          values:
+            - value: ledig
+              label: Ledig — kan få et nyt hjem
+            - value: bestilling
+              label: Kan laves på bestilling
+            - value: visning
+              label: Kun til visning — ingen knap
+
+      - name: dato
+        label: Dato
+        type: date
+        required: true
+        description: >-
+          Kun årstallet vises på siden. Datoen bruges til at sortere, så det
+          nyeste står øverst. Dagens dato er foreslået på forhånd.
+
+      - name: alt_tekst
+        label: Billedbeskrivelse (valgfri)
+        type: string
+        description: >-
+          For blinde og svagtseende. Står den tom, skriver siden selv
+          "Håndstrikket <navn>", og det er som regel fint.
+
+  # ── Forsidens tekst og store billede ────────────────────────────────────
+  - name: forside
+    label: Forsiden
+    type: file
+    path: src/content/sider/forside.md
+    fields:
+      - name: titel
+        label: Overskrift
+        type: string
+        required: true
+        description: Den store overskrift under billedet øverst på forsiden.
+
+      - name: billede
+        label: Stort billede øverst
+        type: image
+        description: >-
+          Et liggende billede i bredformat. Stående billeder bliver beskåret
+          hårdt, fordi feltet er bredt og lavt.
+        options:
+          media: forside
+
+      - name: billede_alt
+        label: Billedbeskrivelse
+        type: string
+        description: Kort beskrivelse af billedet, for blinde og svagtseende.
+
+      - name: body
+        label: Introtekst
+        type: rich-text
+        required: true
+        description: De par linjer der står under overskriften.
+
+  # ── Om mig ──────────────────────────────────────────────────────────────
+  - name: om-mig
+    label: Om mig
+    type: file
+    path: src/content/sider/om-mig.md
+    fields:
+      - name: titel
+        label: Overskrift
+        type: string
+        required: true
+
+      - name: billede
+        label: Portræt
+        type: image
+        description: Et stående billede passer bedst her.
+        options:
+          media: portraet
+
+      - name: billede_alt
+        label: Billedbeskrivelse
+        type: string
+        description: Kort beskrivelse af billedet, for blinde og svagtseende.
+
+      - name: body
+        label: Tekst
+        type: rich-text
+        required: true
+
+settings:
+  content:
+    # Behold nøgler som felterne her ikke beskriver, i stedet for at slette dem.
+    merge: true
+  commit:
+    templates:
+      create: 'Nyt: {path}'
+      update: 'Rettet: {path}'
+      delete: 'Slettet: {path}'
+      rename: 'Omdøbt: {oldPath} -> {newPath}'
+  # Skjuler konfigurations-editoren, så .pages.yml ikke kan rettes ved et uheld
+  # inde fra CMS'et. Filen redigeres i repoet. Sæt til true for at få den frem.
+  config: false

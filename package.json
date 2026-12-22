@@ -7,17 +7,19 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-images.mjs && astro build",
+    "build": "node scripts/check-images.mjs && node scripts/check-cms.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "check:images": "node scripts/check-images.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "check:cms": "node scripts/check-cms.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "yaml": "2.9.1"
   }
 }
