@@ -7,8 +7,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/check-images.mjs && astro build",
     "preview": "astro preview",
+    "check": "astro check",
+    "check:images": "node scripts/check-images.mjs",
     "astro": "astro"
   },
   "dependencies": {

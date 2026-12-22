@@ -1,0 +1,60 @@
+---
+import { SITE, sti } from '../lib/site';
+
+interface Props {
+  titel: string;
+  beskrivelse?: string;
+}
+
+const { titel, beskrivelse = SITE.beskrivelse } = Astro.props;
+const fuldTitel = titel === SITE.navn ? SITE.navn : `${titel} · ${SITE.navn}`;
+---
+
+<!doctype html>
+<html lang={SITE.sprog}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fuldTitel}</title>
+    <meta name="description" content={beskrivelse} />
+    <link rel="icon" href={sti("/favicon.svg")} type="image/svg+xml" />
+    <!-- Open Graph og canonical kommer i fase 5, sammen med domænet. -->
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /* Midlertidige, neutrale værdier. Farver og skrifter fastlægges i fase 3,
+     når vi har en visuel retning. Alt styres herfra, så temaet kan skiftes
+     ét sted. */
+  :root {
+    --farve-bund: #faf8f4;
+    --farve-tekst: #2e2a26;
+    --farve-dæmpet: #6b645c;
+    --farve-streg: #e0dad0;
+    --skrift-brød: Georgia, 'Times New Roman', serif;
+    --skrift-ui: system-ui, -apple-system, sans-serif;
+    --maalebredde: 64rem;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--farve-bund);
+    color: var(--farve-tekst);
+    font-family: var(--skrift-brød);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+</style>

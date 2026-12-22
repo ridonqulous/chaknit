@@ -1,0 +1,48 @@
+name: Byg og udgiv til GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nødvendigt for at deploy-pages kan udgive via OIDC.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Lad en igangværende udgivelse gøre sig færdig i stedet for at blive afbrudt.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  byg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # npm run build kører scripts/check-images.mjs først og stopper hvis der
+      # er havnet en HEIC-fil i src/assets.
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+
+  udgiv:
+    needs: byg
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
