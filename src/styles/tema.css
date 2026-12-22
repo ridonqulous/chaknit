@@ -1,0 +1,124 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TEMA — alle farver, skrifter og mål bor her.
+   Vil du ændre udtrykket, så ret her og ingen andre steder.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Farver ──────────────────────────────────────────────────────────────
+     Bunden er svagt tan, så siden føles rolig frem for klinisk hvid.      */
+  --bund: #f2ede3;
+  --bund-dyb: #e9e2d5; /* til sektioner der skal træde en anelse tilbage */
+  --blæk: #141210; /* 16.0:1 mod bunden */
+  --dæmpet: #5c554c; /* 6.3:1 — brugbar til småtekst */
+  --streg: #d8cfc0;
+  --streg-stærk: #b9ad99;
+
+  /* Accenten. Den rene farve er 3.7:1 mod bunden: fin til streger, flader,
+     store tal og tykke understregninger — men ikke til lille brødtekst.
+     --accent-tekst er den samme farve gjort lidt mørkere (5.0:1), og den
+     bruges hvor rød skal bære små bogstaver. */
+  --accent: #f01623;
+  --accent-tekst: #c9101b;
+  --accent-svag: #f8d9da;
+
+  /* ── Skrift ────────────────────────────────────────────────────────────
+     Én familie. Archivo er en grotesk med tyngde nok til at de korte titler
+     kan skære igennem, og neutral nok til at brødteksten ikke råber.      */
+  --skrift: var(--skrift-archivo), 'Helvetica Neue', Arial, sans-serif;
+
+  /* ── Mål ──────────────────────────────────────────────────────────────── */
+  --bredde: 78rem;
+  --bredde-tekst: 34rem;
+  --kant: clamp(1.25rem, 5vw, 4rem);
+  --ryk: clamp(3.5rem, 9vw, 7rem); /* lodret luft mellem sektioner */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bund);
+  color: var(--blæk);
+  font-family: var(--skrift);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+/* ── Titler: fede, sorte, versaler. Det er her arkitekten får lov. ───────── */
+.titel {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+  margin: 0;
+}
+
+/* Brødtekst holdes normal og neutral — modvægten til de hårde titler. */
+.brød {
+  max-width: var(--bredde-tekst);
+}
+
+.brød p {
+  margin: 0 0 1em;
+}
+
+.brød p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Hjælpere ───────────────────────────────────────────────────────────── */
+.ramme {
+  max-width: var(--bredde);
+  margin-inline: auto;
+  padding-inline: var(--kant);
+}
+
+/* Kun for skærmlæsere. */
+.kun-oplæst {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tastaturfokus skal være tydeligt — og rødt, så det passer ind. */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* Respekter at nogen har slået bevægelse fra i systemet. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

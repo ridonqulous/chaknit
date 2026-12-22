@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import StrikKort from '../../components/StrikKort.astro';
+
+const alle = (await getCollection('strik')).sort((a, b) => b.data.aar - a.data.aar);
+const ledige = alle.filter((s) => s.data.status === 'ledig');
+const øvrige = alle.filter((s) => s.data.status !== 'ledig');
+---
+
+<Base
+  titel="Strik"
+  beskrivelse="Alle strikkede stykker — trøjer, cardigans og huer."
+>
+  <div class="ramme top">
+    <h1 class="titel stor">Strik</h1>
+    <p class="brød tæl">{alle.length} stykker</p>
+  </div>
+
+  {
+    ledige.length > 0 && (
+      <section class="ramme blok">
+        <h2 class="titel afsnit">Ledige</h2>
+        <div class="gitter">
+          {ledige.map((s, i) => (
+            <StrikKort strik={s} prioritet={i < 2} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    øvrige.length > 0 && (
+      <section class="ramme blok">
+        <h2 class="titel afsnit">
+          Tidligere projekter<span class="tynd"> — kan laves på bestilling</span>
+        </h2>
+        <div class="gitter">
+          {øvrige.map((s) => (
+            <StrikKort strik={s} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .top {
+    padding-top: clamp(2.5rem, 7vw, 4.5rem);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .stor {
+    font-size: clamp(2.5rem, 10vw, 5rem);
+  }
+
+  .tæl {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--dæmpet);
+  }
+
+  .blok {
+    margin-top: var(--ryk);
+  }
+
+  .afsnit {
+    font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+    letter-spacing: 0.1em;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--blæk);
+    margin-bottom: 1.75rem;
+  }
+
+  .tynd {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--dæmpet);
+  }
+
+  .gitter {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.25rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
+</style>

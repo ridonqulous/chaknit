@@ -1,0 +1,156 @@
+---
+import { Image } from 'astro:assets';
+import { findBillede, altTekst } from '../lib/images';
+
+interface Props {
+  billeder: string[];
+  navn: string;
+  altOverride?: string;
+}
+
+const { billeder, navn, altOverride } = Astro.props;
+const antal = billeder.length;
+---
+
+{
+  antal === 1 ? (
+    <figure class="enkelt">
+      <Image
+        src={findBillede(billeder[0])}
+        alt={altTekst(navn, 0, 1, altOverride)}
+        width={1400}
+        sizes="(min-width: 62rem) 46rem, 94vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+  ) : (
+    <div class="galleri">
+      <div
+        class="spor"
+        tabindex="0"
+        role="group"
+        aria-roledescription="billedgalleri"
+        aria-label={`Billeder af ${navn}. Brug piletasterne eller stryg til siden.`}
+      >
+        {billeder.map((b, i) => (
+          <figure class="plade" id={`plade-${i}`}>
+            <Image
+              src={findBillede(b)}
+              alt={altTekst(navn, i, antal, altOverride)}
+              width={1400}
+              sizes="(min-width: 62rem) 46rem, 94vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+            />
+          </figure>
+        ))}
+      </div>
+
+      <div class="prikker" role="tablist" aria-label="Vælg billede">
+        {billeder.map((_, i) => (
+          <button
+            type="button"
+            class="prik"
+            data-gaa-til={i}
+            aria-label={`Billede ${i + 1} af ${antal}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            role="tab"
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .enkelt {
+    margin: 0;
+  }
+
+  .enkelt :global(img),
+  .plade :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--bund-dyb);
+  }
+
+  .galleri {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .spor {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Stryg virker af sig selv på touch; piletaster virker fordi elementet
+       kan få fokus. Ingen JS til selve scrollingen. */
+  }
+
+  .spor::-webkit-scrollbar {
+    display: none;
+  }
+
+  .plade {
+    margin: 0;
+    scroll-snap-align: center;
+  }
+
+  .prikker {
+    display: flex;
+    gap: 0.45rem;
+    justify-content: center;
+  }
+
+  .prik {
+    width: 2.25rem;
+    height: 3px;
+    padding: 0;
+    border: 0;
+    background: var(--streg-stærk);
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .prik[aria-selected='true'] {
+    background: var(--accent);
+  }
+</style>
+
+<script>
+  for (const galleri of document.querySelectorAll<HTMLElement>('.galleri')) {
+    const spor = galleri.querySelector<HTMLElement>('.spor');
+    const prikker = [...galleri.querySelectorAll<HTMLButtonElement>('.prik')];
+    if (!spor || prikker.length === 0) continue;
+
+    const plader = [...spor.querySelectorAll<HTMLElement>('.plade')];
+
+    prikker.forEach((prik, i) => {
+      prik.addEventListener('click', () => {
+        plader[i]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    });
+
+    // Marker den plade der fylder mest af sporet lige nu.
+    const kig = new IntersectionObserver(
+      (indslag) => {
+        for (const i of indslag) {
+          if (!i.isIntersecting) continue;
+          const nr = plader.indexOf(i.target as HTMLElement);
+          prikker.forEach((p, j) =>
+            p.setAttribute('aria-selected', String(j === nr)),
+          );
+        }
+      },
+      { root: spor, threshold: 0.6 },
+    );
+
+    plader.forEach((p) => kig.observe(p));
+  }
+</script>

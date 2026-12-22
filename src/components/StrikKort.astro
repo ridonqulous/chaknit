@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { findBillede, altTekst } from '../lib/images';
+import { slugify } from '../lib/slug';
+import { sti } from '../lib/site';
+import { STATUS_TEKST } from '../lib/status';
+
+interface Props {
+  strik: CollectionEntry<'strik'>;
+  /** `stor` bruges til de fremhævede på forsiden. */
+  variant?: 'stor' | 'normal';
+  /** Første billede over folden skal ikke lazy-loades. */
+  prioritet?: boolean;
+}
+
+const { strik, variant = 'normal', prioritet = false } = Astro.props;
+const { navn, billeder, status, aar, alt_tekst } = strik.data;
+const bredde = variant === 'stor' ? 1100 : 760;
+---
+
+<a
+  class:list={['kort', variant === 'stor' && 'stor']}
+  href={sti(`/strik/${slugify(navn)}`)}
+>
+  <div class="ramme-billede">
+    <Image
+      src={findBillede(billeder[0])}
+      alt={altTekst(navn, 0, 1, alt_tekst)}
+      width={bredde}
+      sizes={
+        variant === 'stor'
+          ? '(min-width: 62rem) 34rem, 92vw'
+          : '(min-width: 62rem) 24rem, (min-width: 38rem) 45vw, 92vw'
+      }
+      loading={prioritet ? 'eager' : 'lazy'}
+      fetchpriority={prioritet ? 'high' : undefined}
+    />
+    {
+      status === 'ledig' && (
+        <span class="flag">{STATUS_TEKST[status].mærkat}</span>
+      )
+    }
+  </div>
+
+  <div class="under">
+    <h3 class="titel navn">{navn}</h3>
+    <p class="meta">
+      <span>{STATUS_TEKST[status].mærkat}</span>
+      <span aria-hidden="true">·</span>
+      <span>{aar}</span>
+    </p>
+  </div>
+</a>
+
+<style>
+  .kort {
+    display: grid;
+    gap: 0.85rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .ramme-billede {
+    position: relative;
+    overflow: hidden;
+    background: var(--bund-dyb);
+  }
+
+  .ramme-billede :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .kort:hover .ramme-billede :global(img) {
+    transform: scale(1.03);
+  }
+
+  /* Rødt mærkat kun på det der faktisk kan få et nyt hjem. */
+  .flag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 0.42rem 0.75rem;
+  }
+
+  .navn {
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+  }
+
+  .kort.stor .navn {
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+  }
+
+  .kort.stor .ramme-billede :global(img) {
+    aspect-ratio: 3 / 4;
+  }
+
+  .under {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .meta {
+    margin: 0;
+    display: flex;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--dæmpet);
+  }
+
+  .kort:hover .navn {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.12em;
+    text-decoration-color: var(--accent);
+  }
+</style>

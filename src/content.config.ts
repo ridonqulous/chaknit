@@ -1,5 +1,6 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 /**
  * Et "strik" = ét strikket stykke.
@@ -28,4 +29,17 @@ const strik = defineCollection({
   }),
 });
 
-export const collections = { strik };
+/**
+ * Løse sider hun selv kan rette: forsidens intro og "Om mig".
+ * Brødteksten er markdown-teksten, så der kan skrives flere afsnit.
+ */
+const sider = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/sider' }),
+  schema: z.object({
+    titel: z.string().min(1),
+    billede: z.string().optional(),
+    billede_alt: z.string().optional(),
+  }),
+});
+
+export const collections = { strik, sider };

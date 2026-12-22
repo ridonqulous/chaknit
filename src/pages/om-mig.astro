@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { findBillede } from '../lib/images';
+import { SITE, INSTAGRAM_PROFIL, mailtoFor } from '../lib/site';
+
+const side = await getEntry('sider', 'om-mig');
+if (!side) throw new Error('src/content/sider/om-mig.md mangler');
+
+const { Content } = await render(side);
+const { titel, billede, billede_alt } = side.data;
+---
+
+<Base titel={titel} beskrivelse={`${titel} — ${SITE.navn}`}>
+  <div class="ramme side">
+    <div class="layout">
+      {
+        billede && (
+          <figure class="portræt">
+            <Image
+              src={findBillede(billede)}
+              alt={billede_alt ?? 'Portræt'}
+              width={900}
+              sizes="(min-width: 62rem) 26rem, 92vw"
+              loading="eager"
+            />
+          </figure>
+        )
+      }
+
+      <div class="tekst">
+        <h1 class="titel stor">{titel}</h1>
+        <div class="brød"><Content /></div>
+
+        <p class="kontakt">
+          <a href={INSTAGRAM_PROFIL} rel="me noopener" target="_blank">
+            @{SITE.instagram}
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href={mailtoFor('Hej')}>{SITE.email}</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .side {
+    padding-top: clamp(2.5rem, 7vw, 4.5rem);
+  }
+
+  .layout {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  @media (min-width: 62rem) {
+    .layout {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .portræt {
+    margin: 0;
+  }
+
+  .portræt :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--bund-dyb);
+  }
+
+  .stor {
+    font-size: clamp(2.5rem, 9vw, 4.5rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .kontakt {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--blæk);
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-weight: 500;
+  }
+
+  .kontakt a {
+    text-underline-offset: 0.25em;
+  }
+
+  .kontakt a:hover {
+    color: var(--accent-tekst);
+  }
+</style>

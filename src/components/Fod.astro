@@ -1,0 +1,79 @@
+---
+import { SITE, sti, INSTAGRAM_PROFIL } from '../lib/site';
+const år = new Date().getFullYear();
+---
+
+<footer class="fod">
+  <div class="fod-indre ramme">
+    <a class="logo titel" href={sti('/')}>{SITE.navn}</a>
+
+    <nav class="links" aria-label="Kontakt og sider">
+      <a href={sti('/strik')}>Strik</a>
+      <a href={sti('/om-mig')}>Om mig</a>
+      <a href={INSTAGRAM_PROFIL} rel="me noopener" target="_blank">
+        @{SITE.instagram}
+      </a>
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </nav>
+
+    <p class="fin">© {år} {SITE.navn}</p>
+  </div>
+</footer>
+
+<style>
+  .fod {
+    border-top: 2px solid var(--blæk);
+    margin-top: var(--ryk);
+    padding-block: clamp(2rem, 5vw, 3.25rem);
+  }
+
+  .fod-indre {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .logo {
+    font-size: clamp(1.75rem, 7vw, 2.75rem);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+  }
+
+  .links a {
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration-color: var(--streg-stærk);
+    text-underline-offset: 0.25em;
+  }
+
+  .links a:hover {
+    color: var(--accent-tekst);
+    text-decoration-color: var(--accent);
+  }
+
+  .fin {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--dæmpet);
+  }
+
+  @media (min-width: 56rem) {
+    .fod-indre {
+      grid-template-columns: 33.333% 1fr;
+      align-items: start;
+    }
+
+    .logo {
+      grid-row: span 2;
+    }
+
+    .fin {
+      grid-column: 2;
+    }
+  }
+</style>

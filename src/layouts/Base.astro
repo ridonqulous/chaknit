@@ -1,5 +1,9 @@
 ---
+import { Font } from 'astro:assets';
+import Hoved from '../components/Hoved.astro';
+import Fod from '../components/Fod.astro';
 import { SITE, sti } from '../lib/site';
+import '../styles/tema.css';
 
 interface Props {
   titel: string;
@@ -17,44 +21,35 @@ const fuldTitel = titel === SITE.navn ? SITE.navn : `${titel} · ${SITE.navn}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fuldTitel}</title>
     <meta name="description" content={beskrivelse} />
-    <link rel="icon" href={sti("/favicon.svg")} type="image/svg+xml" />
-    <!-- Open Graph og canonical kommer i fase 5, sammen med domænet. -->
+    <link rel="icon" href={sti('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#f2ede3" />
+    <Font cssVariable="--skrift-archivo" preload />
+    <!-- Open Graph, Twitter-kort og canonical kommer i fase 5 med domænet. -->
   </head>
   <body>
-    <slot />
+    <a class="spring" href="#indhold">Spring til indhold</a>
+    <Hoved />
+    <main id="indhold">
+      <slot />
+    </main>
+    <Fod />
+
+    <style>
+      .spring {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        background: var(--blæk);
+        color: var(--bund);
+        padding: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .spring:focus {
+        left: 0;
+      }
+    </style>
   </body>
 </html>
-
-<style is:global>
-  /* Midlertidige, neutrale værdier. Farver og skrifter fastlægges i fase 3,
-     når vi har en visuel retning. Alt styres herfra, så temaet kan skiftes
-     ét sted. */
-  :root {
-    --farve-bund: #faf8f4;
-    --farve-tekst: #2e2a26;
-    --farve-dæmpet: #6b645c;
-    --farve-streg: #e0dad0;
-    --skrift-brød: Georgia, 'Times New Roman', serif;
-    --skrift-ui: system-ui, -apple-system, sans-serif;
-    --maalebredde: 64rem;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    background: var(--farve-bund);
-    color: var(--farve-tekst);
-    font-family: var(--skrift-brød);
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  img {
-    max-width: 100%;
-    height: auto;
-  }
-</style>
