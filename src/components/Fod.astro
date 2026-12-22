@@ -1,15 +1,11 @@
 ---
-import { Image } from 'astro:assets';
 import { SITE, sti, INSTAGRAM_PROFIL } from '../lib/site';
-import logo from '../assets/logo/logo.png';
 const år = new Date().getFullYear();
 ---
 
 <footer class="fod">
   <div class="fod-indre ramme">
-    <a class="logo" href={sti('/')} aria-label={`${SITE.navn} — til forsiden`}>
-      <Image src={logo} alt="" width={420} sizes="(min-width: 56rem) 15rem, 11rem" />
-    </a>
+    <a class="logo titel" href={sti('/')}>{SITE.navn}</a>
 
     <nav class="links" aria-label="Kontakt og sider">
       <a href={sti('/strik')}>Strik</a>
@@ -36,17 +32,12 @@ const år = new Date().getFullYear();
     gap: 1.5rem;
   }
 
-  /* Håndtegnet logo i footeren — det er her, der er plads nok til at
-     håndskriften kan læses. I headeren står CHAKNIT som skrift, fordi
-     tegningen bliver ulæselig i den højde en menulinje har. */
+  /* Tegningen står øverst på siden. Hernede lukker ordmærket i fed skrift
+     af i stedet — ellers møder man det samme logo to gange på hver side. */
   .logo {
-    display: block;
-    width: clamp(11rem, 26vw, 15rem);
-  }
-
-  .logo :global(img) {
-    width: 100%;
-    height: auto;
+    font-size: clamp(1.75rem, 7vw, 2.75rem);
+    text-decoration: none;
+    text-transform: uppercase;
   }
 
   .links {

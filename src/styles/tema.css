@@ -122,3 +122,18 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Header: stor i toppen, lille når man ruller ned ──────────────────────
+   Logoet er håndtegnet og har håndskriften indbygget, så det skal have en vis
+   højde for at kunne læses. Derfor er headeren høj i toppen af siden og
+   klapper sammen, så snart man ruller ned — ellers ville den skygge for
+   indholdet resten af vejen. */
+:root {
+  --logo-stor: clamp(3.4rem, 11vw, 6.5rem);
+  --logo-lille: clamp(2.1rem, 6.5vw, 3.6rem);
+  --hoved-luft-stor: 0.9rem;
+  --hoved-luft-lille: 0.5rem;
+  /* Bruges af sider der selv har noget klæbende, så de ved hvor meget
+     headeren fylder når den er lille. */
+  --hoved-hoejde-lille: calc(var(--logo-lille) + var(--hoved-luft-lille) * 2);
+}

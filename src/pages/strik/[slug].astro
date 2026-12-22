@@ -130,7 +130,8 @@ const detaljer = [
 
     .højre {
       position: sticky;
-      top: 6rem;
+      /* Følger headeren, så kolonnen ikke gemmer sig bag den. */
+      top: calc(var(--hoved-hoejde-lille) + 1.5rem);
     }
   }
 

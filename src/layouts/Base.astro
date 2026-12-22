@@ -36,6 +36,10 @@ const fuldTitel = titel === SITE.navn ? SITE.navn : `${titel} · ${SITE.navn}`;
     <Fod />
 
     <style>
+      #indhold {
+        scroll-margin-top: calc(var(--hoved-hoejde-lille) + 1rem);
+      }
+
       .spring {
         position: absolute;
         left: -9999px;

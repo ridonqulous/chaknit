@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import { SITE, sti, INSTAGRAM_PROFIL } from '../lib/site';
+import logo from '../assets/logo/logo.png';
 
 const sti_nu = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const er_aktiv = (href: string) => sti_nu === href.replace(/\/+$/, '');
@@ -10,9 +12,22 @@ const faner = [
 ];
 ---
 
-<header class="hoved">
+<header class="hoved" data-tilstand="stor">
   <div class="hoved-indre">
-    <a class="logo titel" href={sti('/')}>{SITE.navn}</a>
+    <a class="logo" href={sti('/')} aria-label={`${SITE.navn} — til forsiden`}>
+      <Image
+        src={logo}
+        alt=""
+        {/* Vist i ca. 121 px bredde når headeren er stor. width sættes
+            eksplicit, så img'ens egne mål svarer til det viste — ellers
+            arver den originalens 9152 px. */}
+        width={250}
+        widths={[160, 250, 380]}
+        sizes="(min-width: 56rem) 8rem, 5rem"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </a>
 
     <button
       class="burger"
@@ -46,24 +61,36 @@ const faner = [
     position: sticky;
     top: 0;
     z-index: 20;
+    --logo-h: var(--logo-stor);
+    --luft: var(--hoved-luft-stor);
+  }
+
+  /* Rullet ned: logoet skrumper godt 40 %, og luften omkring det med. */
+  .hoved[data-tilstand='lille'] {
+    --logo-h: var(--logo-lille);
+    --luft: var(--hoved-luft-lille);
   }
 
   .hoved-indre {
     max-width: var(--bredde);
     margin-inline: auto;
-    padding: 0.9rem var(--kant);
+    padding: var(--luft) var(--kant);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    transition: padding 0.28s cubic-bezier(0.2, 0.7, 0.3, 1);
   }
 
   .logo {
-    font-size: clamp(1.25rem, 4.5vw, 1.6rem);
-    letter-spacing: 0.01em;
-    text-decoration: none;
-    /* Versaler styres her, så "chaknit" i indholdet kan skrives som man vil. */
-    text-transform: uppercase;
+    display: block;
+    line-height: 0;
+  }
+
+  .logo :global(img) {
+    height: var(--logo-h);
+    width: auto;
+    transition: height 0.28s cubic-bezier(0.2, 0.7, 0.3, 1);
   }
 
   .menu {
@@ -97,13 +124,12 @@ const faner = [
     display: none;
   }
 
-  /* ── Stor skærm: logoet starter præcis 1/3 inde, fanerne ligger til højre
-     for det. ────────────────────────────────────────────────────────────── */
+  /* ── Stor skærm: logoet starter 1/3 inde, fanerne ligger til højre. ───── */
   @media (min-width: 56rem) {
     .hoved-indre {
       display: grid;
       grid-template-columns: 33.333% auto 1fr;
-      align-items: baseline;
+      align-items: center;
       gap: clamp(1.5rem, 4vw, 3.5rem);
     }
 
@@ -114,11 +140,11 @@ const faner = [
     .menu {
       grid-column: 3;
       justify-self: start;
-      align-items: baseline;
+      align-items: center;
     }
   }
 
-  /* ── Lille skærm: mindre logo, faner bag en knap. ────────────────────── */
+  /* ── Lille skærm: faner bag en knap. ─────────────────────────────────── */
   @media (max-width: 55.999rem) {
     .burger {
       display: grid;
@@ -142,7 +168,7 @@ const faner = [
       display: block;
       height: 2px;
       background: currentColor;
-      transition: transform 0.18s ease, opacity 0.18s ease;
+      transition: transform 0.18s ease;
     }
 
     .burger[aria-expanded='true'] .streger i:first-child {
@@ -160,7 +186,7 @@ const faner = [
       width: 100%;
       order: 3;
       border-top: 1px solid var(--streg);
-      margin: 0.9rem calc(var(--kant) * -1) -0.9rem;
+      margin: var(--luft) calc(var(--kant) * -1) calc(var(--luft) * -1);
       padding-inline: var(--kant);
     }
 
@@ -188,15 +214,17 @@ const faner = [
 </style>
 
 <script>
-  // Al JS på siden er denne menu. Progressive enhancement: uden JS er menuen
-  // skjult på mobil, men alle sider kan stadig nås fra footeren.
+  const hoved = document.querySelector<HTMLElement>('.hoved');
   const knap = document.querySelector<HTMLButtonElement>('.burger');
   const menu = document.getElementById('hovedmenu');
 
+  // ── Menuen på mobil ──────────────────────────────────────────────────
   if (knap && menu) {
     const sæt = (åben: boolean) => {
       knap.setAttribute('aria-expanded', String(åben));
       menu.toggleAttribute('data-aaben', åben);
+      // En åben menu skal ikke stå i en sammenklappet header.
+      if (åben && hoved) hoved.dataset.tilstand = 'stor';
     };
 
     knap.addEventListener('click', () => {
@@ -209,5 +237,49 @@ const faner = [
         knap.focus();
       }
     });
+  }
+
+  // ── Stor i toppen, lille på vej ned, stor igen på vej op ─────────────
+  if (hoved) {
+    const TÆRSKEL = 90; // under denne højde er headeren altid stor
+    const SLØR = 8; // hvor mange px der skal rulles, før retningen tæller
+
+    let sidste = window.scrollY;
+    let venter = false;
+
+    const opdater = () => {
+      venter = false;
+      const menuÅben = knap?.getAttribute('aria-expanded') === 'true';
+      const nu = Math.max(0, window.scrollY);
+      const forskel = nu - sidste;
+
+      if (nu <= TÆRSKEL || menuÅben) {
+        hoved.dataset.tilstand = 'stor';
+        sidste = nu;
+        return;
+      }
+      // Sløret gør at små ryk — og den studs iOS laver i bunden af siden —
+      // ikke får headeren til at blinke frem og tilbage.
+      if (forskel > SLØR) {
+        hoved.dataset.tilstand = 'lille';
+        sidste = nu;
+      } else if (forskel < -SLØR) {
+        hoved.dataset.tilstand = 'stor';
+        sidste = nu;
+      }
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!venter) {
+          venter = true;
+          requestAnimationFrame(opdater);
+        }
+      },
+      { passive: true },
+    );
+
+    opdater();
   }
 </script>
