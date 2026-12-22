@@ -7,6 +7,7 @@ import Galleri from '../../components/Galleri.astro';
 import { slugify } from '../../lib/slug';
 import { sti, INSTAGRAM_DM, INSTAGRAM_PROFIL, mailtoFor, SITE } from '../../lib/site';
 import { STATUS_TEKST } from '../../lib/status';
+import { aarAf } from '../../lib/sorter';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const alle = await getCollection('strik');
@@ -22,14 +23,14 @@ interface Props {
 }
 
 const { strik } = Astro.props as Props;
-const { navn, billeder, garn, stoerrelse, status, aar, alt_tekst } = strik.data;
+const { navn, billeder, garn, stoerrelse, status, dato, alt_tekst } = strik.data;
 const { Content } = await render(strik);
 const tekst = STATUS_TEKST[status];
 
 const detaljer = [
   garn && { mærkat: 'Garn', værdi: garn },
   stoerrelse && { mærkat: 'Størrelse', værdi: stoerrelse },
-  { mærkat: 'År', værdi: String(aar) },
+  { mærkat: 'År', værdi: String(aarAf(dato)) },
 ].filter(Boolean) as { mærkat: string; værdi: string }[];
 ---
 

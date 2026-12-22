@@ -4,13 +4,10 @@ import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import StrikKort from '../components/StrikKort.astro';
 import { findBillede } from '../lib/images';
+import { nyesteFoerst } from '../lib/sorter';
 import { SITE, sti } from '../lib/site';
 
-// Nyeste først. `aar` kan ikke skille to stykker fra samme år ad, så navnet
-// afgør resten — ellers ville rækkefølgen kunne skifte fra bygning til bygning.
-const alle = (await getCollection('strik')).sort(
-  (a, b) => b.data.aar - a.data.aar || a.data.navn.localeCompare(b.data.navn, 'da'),
-);
+const alle = (await getCollection('strik')).sort(nyesteFoerst);
 
 // De tre nyeste får den store plads øverst.
 const nyeste = alle.slice(0, 3);
@@ -92,16 +89,17 @@ const { Content: Intro } = await render(forside);
 </Base>
 
 <style>
+  /* 20 % lavere end først: 4/3 -> 5/3 på mobil, 21/9 -> 21/7.2 på desktop. */
   .hero :global(img) {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 5 / 3;
     object-fit: cover;
     background: var(--bund-dyb);
   }
 
   @media (min-width: 48rem) {
     .hero :global(img) {
-      aspect-ratio: 21 / 9;
+      aspect-ratio: 21 / 7.2;
     }
   }
 

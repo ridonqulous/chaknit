@@ -23,7 +23,13 @@ const strik = defineCollection({
     garn: z.string().optional(),
     stoerrelse: z.string().optional(),
     status: z.enum(['ledig', 'bestilling', 'visning']),
-    aar: z.number().int().min(1900).max(2100),
+    /**
+     * Fuld dato, men kun året vises på siden. Datoen findes udelukkende for at
+     * kunne sortere to stykker fra samme år i den rigtige rækkefølge — med et
+     * årstal alene var rækkefølgen inden for året udefineret.
+     * I CMS'et er feltet en datovælger der foreslår dagen i dag.
+     */
+    dato: z.coerce.date(),
     /** Valgfri: overskriver den automatiske alt-tekst. */
     alt_tekst: z.string().optional(),
   }),

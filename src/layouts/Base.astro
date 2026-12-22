@@ -21,7 +21,8 @@ const fuldTitel = titel === SITE.navn ? SITE.navn : `${titel} · ${SITE.navn}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fuldTitel}</title>
     <meta name="description" content={beskrivelse} />
-    <link rel="icon" href={sti('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={sti('/favicon.png')} type="image/png" />
+    <link rel="apple-touch-icon" href={sti('/favicon.png')} />
     <meta name="theme-color" content="#f2ede3" />
     <Font cssVariable="--skrift-archivo" preload />
     <!-- Open Graph, Twitter-kort og canonical kommer i fase 5 med domænet. -->

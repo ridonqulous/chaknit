@@ -2,14 +2,14 @@
 navn: Harlekin-cardigan
 billeder:
   - /src/assets/strik/harlekin-1.jpg
-  - /src/assets/strik/harlekin-2.jpg
 garn: Isager Spinni og Tvinni, sort, natur og sand
 stoerrelse: Medium/large
 status: bestilling
-aar: 2025
+dato: 2025-10-18
 ---
 
-En lang cardigan i harlekinmønster. Ruderne er strikket i tre farver, der
-skifter plads hele vejen op, så mønstret aldrig gentager sig helt præcist.
+En kort, åben cardigan i sort, råhvid og sand. Ruderne er sat sammen så de
+ligner små terninger set fra siden — mønstret kipper, alt efter hvor længe man
+kigger på det.
 
-Den er bevidst holdt åben uden knapper.
+Den er strikket uden knapper og er tænkt til at hænge åben.

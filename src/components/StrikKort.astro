@@ -5,6 +5,7 @@ import { findBillede, altTekst } from '../lib/images';
 import { slugify } from '../lib/slug';
 import { sti } from '../lib/site';
 import { STATUS_TEKST } from '../lib/status';
+import { aarAf } from '../lib/sorter';
 
 interface Props {
   strik: CollectionEntry<'strik'>;
@@ -15,7 +16,7 @@ interface Props {
 }
 
 const { strik, variant = 'normal', prioritet = false } = Astro.props;
-const { navn, billeder, status, aar, alt_tekst } = strik.data;
+const { navn, billeder, status, dato, alt_tekst } = strik.data;
 const bredde = variant === 'stor' ? 1100 : 760;
 ---
 
@@ -48,7 +49,7 @@ const bredde = variant === 'stor' ? 1100 : 760;
     <p class="meta">
       <span>{STATUS_TEKST[status].mærkat}</span>
       <span aria-hidden="true">·</span>
-      <span>{aar}</span>
+      <span>{aarAf(dato)}</span>
     </p>
   </div>
 </a>

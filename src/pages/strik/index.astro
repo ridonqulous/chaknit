@@ -2,8 +2,9 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import StrikKort from '../../components/StrikKort.astro';
+import { nyesteFoerst } from '../../lib/sorter';
 
-const alle = (await getCollection('strik')).sort((a, b) => b.data.aar - a.data.aar);
+const alle = (await getCollection('strik')).sort(nyesteFoerst);
 const ledige = alle.filter((s) => s.data.status === 'ledig');
 const øvrige = alle.filter((s) => s.data.status !== 'ledig');
 ---
