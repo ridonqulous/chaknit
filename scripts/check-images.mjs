@@ -57,4 +57,50 @@ if (problemer.length > 0) {
   process.exit(1);
 }
 
+// ── Forældreløse billeder ───────────────────────────────────────────────
+// Sletter man et stykke strik i CMS'et, bliver billederne liggende i repoet.
+// Det går ikke i stykker af det, men filerne hober sig op. Vi advarer i
+// stedet for at fejle: man kan sagtens nå at lægge et billede op, før
+// teksten er skrevet færdig.
+const { readFile } = await import('node:fs/promises');
+const brugt = new Set();
+for (const mappe of ['src/content/strik', 'src/content/sider']) {
+  let indhold;
+  try {
+    indhold = await readdir(mappe);
+  } catch {
+    continue;
+  }
+  for (const f of indhold.filter((n) => n.endsWith('.md'))) {
+    const tekst = await readFile(join(mappe, f), 'utf8');
+    for (const m of tekst.matchAll(/\/src\/assets\/[^\s"']+/g)) {
+      brugt.add(m[0].replace(/^\//, ''));
+    }
+  }
+}
+
+// Nogle billeder importeres direkte i koden (fx logoet i headeren) i stedet
+// for at stå i en markdown-fil. Dem skal vi ikke advare om.
+const kildetekst = (
+  await Promise.all(
+    (await alleFiler('src'))
+      .filter((f) => /\.(astro|ts|mjs|js)$/.test(f))
+      .map((f) => readFile(f, 'utf8')),
+  )
+).join('\n');
+
+const forældreløse = filer.filter(
+  (f) => !brugt.has(f) && !f.includes('/.') && !kildetekst.includes(f.split('/').pop()),
+);
+if (forældreløse.length > 0) {
+  console.warn(
+    `\n⚠ ${forældreløse.length} billede(r) bruges ikke af noget indhold:`,
+  );
+  for (const f of forældreløse) console.warn(`    ${relative('.', f)}`);
+  console.warn(
+    '  Sletter man et stykke i CMS\'et, bliver billedet liggende. Kan fjernes\n' +
+      '  i repoet, hvis det ikke skal bruges igen.\n',
+  );
+}
+
 console.log(`✓ ${filer.length} billedfiler, alle i et format Astro kan optimere`);
