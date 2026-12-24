@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import StrikKort from '../components/StrikKort.astro';
 import { findBillede } from '../lib/images';
 import { nyesteFoerst } from '../lib/sorter';
+import { uddrag } from '../lib/uddrag';
 import { SITE, sti } from '../lib/site';
 
 const alle = (await getCollection('strik')).sort(nyesteFoerst);
@@ -25,7 +26,12 @@ if (!forside) throw new Error('src/content/sider/forside.md mangler');
 const { Content: Intro } = await render(forside);
 ---
 
-<Base titel={SITE.navn}>
+<Base
+  titel={SITE.navn}
+  beskrivelse={uddrag(forside.body ?? SITE.beskrivelse)}
+  ogNavn="forside"
+  ogBilledeAlt={forside.data.billede_alt}
+>
   <!-- Teksten ligger bevidst under billedet, ikke ovenpå: fotografierne er
        personlige snarere end tilrettelagte, og tekst hen over dem ville både
        gøre dem rodede og gøre kontrasten uforudsigelig. -->

@@ -7,12 +7,13 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-images.mjs && node scripts/check-cms.mjs && astro build",
+    "build": "node scripts/check-images.mjs && node scripts/check-cms.mjs && node scripts/lav-og-billeder.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "check:images": "node scripts/check-images.mjs",
     "astro": "astro",
-    "check:cms": "node scripts/check-cms.mjs"
+    "check:cms": "node scripts/check-cms.mjs",
+    "lav:og": "node scripts/lav-og-billeder.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2"

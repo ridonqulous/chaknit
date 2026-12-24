@@ -4,6 +4,7 @@ import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { findBillede } from '../lib/images';
 import { SITE, INSTAGRAM_PROFIL, mailtoFor } from '../lib/site';
+import { uddrag } from '../lib/uddrag';
 
 const side = await getEntry('sider', 'om-mig');
 if (!side) throw new Error('src/content/sider/om-mig.md mangler');
@@ -12,7 +13,12 @@ const { Content } = await render(side);
 const { titel, billede, billede_alt } = side.data;
 ---
 
-<Base titel={titel} beskrivelse={`${titel} — ${SITE.navn}`}>
+<Base
+  titel={titel}
+  beskrivelse={uddrag(side.body ?? '') || `${titel} — ${SITE.navn}`}
+  ogNavn="om-mig"
+  ogBilledeAlt={billede_alt}
+>
   <div class="ramme side">
     <div class="layout">
       {
