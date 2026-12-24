@@ -22,7 +22,8 @@ Push til `main` udgiver automatisk via GitHub Actions.
 - [x] Fase 2 — stillads, skema, billedpipeline, deploy
 - [x] Fase 3 — sider og design
 - [x] Fase 4 — `.pages.yml` (CMS-opsætning)
-- [ ] Fase 5 — domæne, DNS, e-mail, OG-billeder
+- [~] Fase 5 — meta-tags og delebilleder klar; DNS og mail mangler, se
+      [docs/opsaetning-domaene.md](docs/opsaetning-domaene.md)
 - [ ] Fase 6 — `GUIDE.md` til hende og fuld README
 
 ## Aftalt undervejs — skal med før hun får siden at se
