@@ -79,6 +79,22 @@ dig +short chaknit.dk MX
 
 A-posterne skal svare med de fire 185.199.x.153-adresser.
 
+## 3b. Hvis siden ikke vil loade hos dig selv
+
+Næsten altid din egen DNS-cache, der stadig husker den gamle parkeringsside
+hos Dandomain. Resten af verden ser det rigtige. Sådan ser du forskellen:
+
+```bash
+dig +short chaknit.dk A             # din maskine
+dig +short chaknit.dk A @1.1.1.1    # omverdenen
+```
+
+Giver de to forskellige svar, er det cachen. Ryd den:
+
+```bash
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+```
+
 ## 4. Flyt siden over på domænet
 
 Når punkt 3 ser rigtigt ud:
@@ -104,7 +120,38 @@ Efter første udgivelse med CNAME-filen:
 Overvej også GitHub → Settings → Pages → **Verified domains**. Det forhindrer
 andre i at pege deres GitHub Pages-side på dit domæne.
 
-## 6. Til sidst
+## 6. Status — hvad der er gjort
+
+Gjort den 24. december 2026:
+
+- Navneservere peger på Cloudflare (`joel`/`val.ns.cloudflare.com`) ✓
+- A- og AAAA-poster på apex giver GitHubs otte adresser ✓
+- `public/CNAME` og `site: 'https://chaknit.dk'` ✓
+- Custom domain sat på repoet ✓
+- GitHub har udstedt certifikat til `chaknit.dk` ✓
+- `https://chaknit.dk` og alle undersider svarer 200 ✓
+- `ridonqulous.github.io/chaknit` sender videre til domænet ✓
+
+Om `www`: den post ligger bag Cloudflares proxy (orange sky) og ikke som
+DNS only. Det viste sig at virke fint — Cloudflare har selv udstedt et
+certifikat til `chaknit.dk` og `*.chaknit.dk`, og både `http://www` og
+`https://www` sender videre til `https://chaknit.dk`. Den kan blive stående.
+
+**Udestår:**
+
+- `http://chaknit.dk` svarer stadig 200 i stedet for at sende videre til
+  https. Enforce HTTPS **er** slået til på repoet, men GitHubs servere har
+  ikke taget det til sig endnu. Det plejer at komme af sig selv; GitHub
+  skriver selv at der kan gå op til et døgn. Tjek med:
+  ```bash
+  curl -sI http://chaknit.dk | head -1     # skal blive 301
+  ```
+  Sker der intet efter et døgn: slå proxy til (orange sky) på apex-posterne
+  i Cloudflare og sæt SSL/TLS til **Full (strict)** samt **Always Use
+  HTTPS**. Det kan gøres nu, hvor GitHub har sit certifikat.
+- Mail hos Fastmail — posterne i afsnit 2 er ikke oprettet endnu.
+
+## 7. Til sidst
 
 ```bash
 curl -sI https://chaknit.dk | head -1          # skal give 200
